@@ -1,0 +1,170 @@
+﻿jQuery(document).ready(function(){
+	jQuery('#main > #post-content > .region-content > #block-system-main').prepend(jQuery('#main > #post-content > .page-title'));
+	
+	var body = jQuery('body');
+
+	var navigation = jQuery('ul#front-navigation');
+
+	var content = jQuery('#main .region-content');
+	
+	var pages = [0];
+	
+	function changePage(current_page_id, intented_page_id){
+		console.log(current_page_id);
+		
+		console.log(intented_page_id);
+		
+		if(current_page_id != intented_page_id){
+			var current_page_index = content.find('#'+current_page_id).data('index');
+			
+			var intented_page_index = content.find('#'+intented_page_id).data('index');
+			
+			if(intented_page_id == 'block-system-main'){
+				navigation.find('a').parent().removeClass('current-menu');
+				
+				navigation.find('a[href="#'+intented_page_id+'"]').parent().addClass('current-menu');				
+				
+				content.find('.page').removeClass('last-page').removeClass('current-page');
+				
+				content.find('.page.home-page').addClass('current-page');
+				
+				content.find('#mask-page').removeClass('active');
+				
+				pages = [0];
+			}
+				
+			
+			else if(pages[pages.length-1] == current_page_index){
+				pages.push(intented_page_index);
+			
+				if(intented_page_id != current_page_id && intented_page_id != current_page_id){
+					navigation.find('a[href="#'+intented_page_id+'"]').parent().addClass('current-menu');
+					
+					navigation.find('a[href="#'+current_page_id+'"]').parent().removeClass('current-menu');
+					
+					content.find('.page.last-page').removeClass('last-page');
+					
+					content.find('#'+current_page_id).removeClass('current-page');
+					
+					if(intented_page_index != 0)
+						content.find('#'+current_page_id).addClass('last-page');
+					
+					content.find('#'+intented_page_id).addClass('current-page');
+					
+					if(content.find('#'+intented_page_id).data('index') != 0)
+						content.find('#mask-page').addClass('active');
+					
+					else
+						content.find('#mask-page').removeClass('active');
+				}
+			}
+		}
+	}
+	
+	function backPage(){
+		if(pages.length > 2){
+			if(pages[pages.length-1] != pages[pages.length-2]){
+				var current_page_index = pages[pages.length-1];
+				
+				var last_page_index = pages[pages.length-2];
+				
+				var before_last_page_index = pages[pages.length-3];
+				
+				var current_page_id = content.find('.page[data-index="'+current_page_index+'"]').attr('id');
+				
+				var last_page_id = content.find('.page[data-index="'+last_page_index+'"]').attr('id');
+				
+				var before_last_page_id = content.find('.page[data-index="'+before_last_page_index+'"]').attr('id');
+				
+				navigation.find('a[href="#'+last_page_id+'"]').parent().addClass('current-menu');
+				
+				navigation.find('a[href="#'+current_page_id+'"]').parent().removeClass('current-menu');
+				
+				content.find('.page.last-page').removeClass('last-page');
+				
+				content.find('#'+current_page_id).removeClass('current-page');
+				
+				content.find('#'+before_last_page_id).addClass('last-page');
+				
+				content.find('#'+last_page_id).addClass('current-page');
+				
+				if(last_page_index != 0)
+					content.find('#mask-page').addClass('active');
+				
+				else
+					content.find('#mask-page').removeClass('active');
+				
+				pages.splice(-1,1);
+			}
+		}
+		
+		else if (pages.length == 2){
+			var current_page_index = pages[pages.length-1];
+			
+			var current_page_id = content.find('.page[data-index="'+current_page_index+'"]').attr('id');
+			
+			var home_page_id = content.find('.page[data-index="0"]').attr('id');
+			
+			content.find('#'+current_page_id).removeClass('current-page');
+			
+			content.find('#'+home_page_id).addClass('current-page');
+			
+			content.find('#mask-page').removeClass('active');
+			
+			navigation.find('a[href="#'+current_page_id+'"]').parent().removeClass('current-menu');
+			
+			navigation.find('a[href="#'+home_page_id+'"]').parent().addClass('current-menu');
+			
+			pages = [0];
+		}
+	}
+	
+	if(jQuery('body').hasClass('front'))
+		navigation.find('a[href="#block-nodeblock-9"]').attr('href', '#block-system-main').parent().addClass('current-menu');
+		
+	else if(jQuery('body').hasClass('page-publications'))
+		navigation.find('a[href="#block-views-publications-block"]').attr('href', '#block-system-main').parent().addClass('current-menu');
+	
+	else if(jQuery('body').hasClass('page-node-437'))
+		navigation.find('a[href="#block-nodeblock-437"]').attr('href', '#block-system-main').parent().addClass('current-menu');
+	
+	else if(jQuery('body').hasClass('page-teaching'))
+		navigation.find('a[href="#block-views-teaching-block"]').attr('href', '#block-system-main').parent().addClass('current-menu');
+	
+	else if(jQuery('body').hasClass('page-photo-galleries'))
+		navigation.find('a[href="#block-views-photo-galleries-block"]').attr('href', '#block-system-main').parent().addClass('current-menu');
+	
+	else if(jQuery('body').hasClass('page-node-10'))
+		navigation.find('a[href="#block-nodeblock-10"]').attr('href', '#block-system-main').parent().addClass('current-menu');
+		
+	var count = 0;
+	
+	content.children('.block').each(function(){
+		jQuery(this).addClass('page').attr('data-index', count);
+		
+		count++;
+	});
+	
+	content.append('<div id="mask-page"></div>');
+	
+	content.find('#block-system-main').addClass('home-page').addClass('current-page');
+	
+	pages = [0]; 
+					
+	navigation.find('a').click(function(e){
+		e.preventDefault();
+		
+		var current_page_id = content.find('.current-page').attr('id');
+					
+		var intented_page_id = jQuery(this).attr('href').substring(1);
+		
+		if(current_page_id != intented_page_id)
+			changePage(current_page_id, intented_page_id);						
+	});
+	
+	jQuery('#mask-page').click(function(e){
+		e.preventDefault();
+		
+		backPage();						
+	});
+});
